@@ -1,26 +1,44 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard | Security Lab</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
-<body>
+
+<body class="dashboard">
 
 <main class="card">
-    <h1>Dashboard</h1>
 
-    <p>Welcome to your account.</p>
+    <h1>Welcome!</h1>
 
-    <div id="user-info">
-        Your authenticated user information
-        will appear here.
-    </div>
+    <p>You are successfully authenticated.</p>
 
-    <button id="logout-button" type="button">
-        Logout
-    </button>
+    <hr>
+
+    <h3>Account information</h3>
+
+    <p>
+        Email:
+        <strong th:text="${email}"></strong>
+    </p>
+
+    <p>Authorities:</p>
+
+    <ul>
+        <li th:each="authority : ${authorities}"
+            th:text="${authority.authority}">
+        </li>
+    </ul>
+
+    <form th:action="@{/logout}" method="post">
+
+        <button type="submit">Logout</button>
+
+    </form>
+
 </main>
 
 </body>

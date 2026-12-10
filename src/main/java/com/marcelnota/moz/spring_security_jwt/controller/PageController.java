@@ -3,6 +3,9 @@ package com.marcelnota.moz.spring_security_jwt.controller;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 
+import org.springframework.security.core.Authentication;
+import org.springframework.ui.Model;
+
 @Controller
 public class PageController {
 
@@ -17,7 +20,17 @@ public class PageController {
     }
 
     @GetMapping("/dashboard")
-    public String dashboardPage() {
+    public String dashboardPage(
+            Authentication authentication,
+            Model model) {
+
+        model.addAttribute("email", authentication.getName());
+
+        model.addAttribute(
+                "authorities",
+                authentication.getAuthorities()
+        );
+
         return "dashboard";
     }
 }

@@ -54,3 +54,11 @@ a {
     color: #2563eb;
     text-decoration: none;
 }
+
+p {
+    color: red;
+}
+
+.dashboard  p{
+    color: #172033;
+}
