@@ -53,21 +53,29 @@ public class SecurityConfig {
             AuthenticationProvider authenticationProvider) throws Exception {
 
         return http
-                .authenticationProvider(authenticationProvider) // Regista o provider que configurámos
+                .authenticationProvider(authenticationProvider)
 
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
                                 "/",
                                 "/login",
                                 "/register",
-                                "/dashboard",
                                 "/css/**"
-                        ).permitAll() // Permite acesso sem autenticação
-                        .anyRequest().authenticated() // Exige um utilizador autenticado
+                        ).permitAll()
+                        .anyRequest().authenticated()
                 )
 
-                .formLogin(form -> form.disable()) // Desactiva o login padrão do Spring
-                .httpBasic(basic -> basic.disable()) // 	Desactiva autenticação HTTP Basic
+                .formLogin(form -> form
+                        .loginPage("/login")  // Apresenta a nossa página de login
+                        .loginProcessingUrl("/login")  // Recebe o formulário submetido
+                        .usernameParameter("email")  // Utiliza email como identificador
+                        .passwordParameter("password")  // 	Recebe a password
+                        .defaultSuccessUrl("/dashboard", true)  // 	Redirecciona após login bem-sucedido
+                        .failureUrl("/login?error")  // 	Redirecciona quando as credenciais são inválidas
+                        .permitAll()  // 	Exige autenticação nas restantes rotas
+                )
+
+                .httpBasic(basic -> basic.disable())
 
                 .build();
     }
