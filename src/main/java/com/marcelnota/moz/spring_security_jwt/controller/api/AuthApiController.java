@@ -1,8 +1,10 @@
 package com.marcelnota.moz.spring_security_jwt.controller.api;
 
+import com.marcelnota.moz.spring_security_jwt.data.entity.AppUser;
 import com.marcelnota.moz.spring_security_jwt.dto.auth.LoginRequest;
 import com.marcelnota.moz.spring_security_jwt.dto.auth.LoginResponse;
 import com.marcelnota.moz.spring_security_jwt.security.jwt.JwtService;
+import com.marcelnota.moz.spring_security_jwt.service.RefreshTokenService;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -20,13 +22,16 @@ public class AuthApiController {
 
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
+    private final RefreshTokenService refreshTokenService;
 
     public AuthApiController(
             AuthenticationManager authenticationManager,
-            JwtService jwtService) {
+            JwtService jwtService,
+            RefreshTokenService refreshTokenService) {
 
         this.authenticationManager = authenticationManager;
         this.jwtService = jwtService;
+        this.refreshTokenService = refreshTokenService;
     }
 
     @PostMapping("/login")
@@ -54,10 +59,23 @@ public class AuthApiController {
             var authentication =
                     authenticationManager.authenticate(authenticationRequest);
 
-            String token = jwtService.generateToken(authentication);
+            // 1. Gerar Access Token
+            String accessToken = jwtService.generateToken(authentication);
 
+            // 2. Obter o utilizador autenticado
+            AppUser user = (AppUser) authentication.getPrincipal();
+
+            // 3. Gerar Refresh Token
+            String refreshToken =
+                    refreshTokenService.createRefreshToken(user);
+
+            // 4. Devolver os dois tokens
             return ResponseEntity.ok(
-                    new LoginResponse(token, "Bearer")
+                    new LoginResponse(
+                            accessToken,
+                            "Bearer",
+                            refreshToken
+                    )
             );
 
         } catch (AuthenticationException exception) {
