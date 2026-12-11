@@ -20,7 +20,7 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtAut
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 
 @Configuration
-public class SecurityConfig {
+public class    SecurityConfig {
 
     @Bean
     public PasswordEncoder passwordEncoder() {
@@ -66,7 +66,10 @@ public class SecurityConfig {
                 )
 
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/auth/login").permitAll()
+                        // Estes endpoints não exigem Access Token.
+                        // Cada um valida as credenciais recebidas no próprio pedido.
+                        .requestMatchers("/api/auth/login", "/api/auth/refresh", "/api/auth/logout"
+                                ).permitAll()
                         .requestMatchers("/api/users/**").hasRole("USER")
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated()
